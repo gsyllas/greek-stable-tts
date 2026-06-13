@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Greek Stable TTS Demo</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      color: #222;
+      padding: 2rem;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .intro-text {
+      max-width: 900px;
+      margin: 0 auto 2rem auto;
+      line-height: 1.6;
+      font-size: 1.1rem;
+      color: #333;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    thead {
+      background: #2c3e50;
+      color: white;
+    }
+
+    th,
+    td {
+      padding: 0.75rem;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+      vertical-align: middle;
+    }
+
+    td:first-child {
+      text-align: left;
+      font-weight: bold;
+      font-size: 0.95rem;
+      color: #333;
+      width: 25%;
+    }
+
+    audio {
+      width: 100%;
+      max-width: 250px;
+    }
+
+    tr:hover {
+      background: #f0f3f8;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 4rem;
+      color: #999;
+      font-size: 0.9rem;
+    }
+
+    .toggle-button {
+      background-color: #2c3e50;
+      color: white;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+      margin: 1rem 0;
+      font-size: 1rem;
+      transition: background-color 0.2s ease;
+    }
+
+    .toggle-button:hover {
+      background-color: #1a252f;
+    }
+
+
+    .resource-links {
+      max-width: 900px;
+      margin: 0 auto 2rem auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+
+    .resource-links a {
+      background: #ffffff;
+      color: #1f4f7a;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .resource-links a:hover {
+      color: #12304a;
+      background: #eef4fa;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Greek Stable TTS</h1>
+  <div class="intro-text"> To develop a text-to-speech system for Modern Greek under low-resource conditions—both in
+    terms of data availability and computational resources—we explored fine-tuning pre-trained models from other
+    languages to leverage transfer learning. </div>
+  <div class="resource-links" id="resources">
+    <a href="https://github.com/gsyllas/greek-stable-tts">Project repository</a>
+    <a href="https://github.com/gsyllas/greek-stable-tts/tree/main/scripts/data">Data preparation templates</a>
+    <a href="https://huggingface.co/spaces/gsyllas/greek-stable-tts">Hugging Face Space</a>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Text</th>
+        <th>Initial Fine-tuning</th>
+        <th>Deterministic Prompt Fine-tuning</th>
+        <th>Speaker-Specific Fine-tuning</th>
+        <th>LORA Speaker-Specific</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Ο ήλιος δύει πίσω από τα βουνά, βάφοντας τον ουρανό κόκκινο.</td>
+        <td><audio controls src="samples/parler_tts_greek_finetuning/sentence_1.wav"></audio></td>
+        <td><audio controls src="samples/deterministic_prompts/sentence_1.wav"></audio></td>
+        <td><audio controls src="samples/speaker_specific/sentence_1.wav"></audio></td>
+        <td><audio controls src="samples/lora_specific_speaker/sentence_1.wav"></audio></td>
+      </tr>
+      <tr>
+        <td>Η γάτα κοιμόταν ήσυχα στη ζεστή γωνιά του σπιτιού.</td>
+        <td><audio controls src="samples/parler_tts_greek_finetuning/sentence_2.wav"></audio></td>
+        <td><audio controls src="samples/deterministic_prompts/sentence_2.wav"></audio></td>
+        <td><audio controls src="samples/speaker_specific/sentence_2.wav"></audio></td>
+        <td><audio controls src="samples/lora_specific_speaker/sentence_2.wav"></audio></td>
+      </tr>
+      <tr>
+        <td>Μια λεπτή γραμμή χωρίζει τη φαντασία από την πραγματικότητα.</td>
+        <td><audio controls src="samples/parler_tts_greek_finetuning/sentence_5.wav"></audio></td>
+        <td><audio controls src="samples/deterministic_prompts/sentence_5.wav"></audio></td>
+        <td><audio controls src="samples/speaker_specific/sentence_5.wav"></audio></td>
+        <td><audio controls src="samples/lora_specific_speaker/sentence_5.wav"></audio></td>
+      </tr>
+      <tr>
+        <td>Ο δάσκαλος εξήγησε την άσκηση με απλά λόγια, ώστε να την καταλάβουν όλοι.</td>
+        <td><audio controls src="samples/parler_tts_greek_finetuning/sentence_6.wav"></audio></td>
+        <td><audio controls src="samples/deterministic_prompts/sentence_6.wav"></audio></td>
+        <td><audio controls src="samples/speaker_specific/sentence_6.wav"></audio></td>
+        <td><audio controls src="samples/lora_specific_speaker/sentence_6.wav"></audio></td>
+      </tr>
+      <tr>
+        <td>Είδα ένα πολύχρωμο ουράνιο τόξο μετά τη δυνατή καταιγίδα.</td>
+        <td><audio controls src="samples/parler_tts_greek_finetuning/sentence_8.wav"></audio></td>
+        <td><audio controls src="samples/deterministic_prompts/sentence_8.wav"></audio></td>
+        <td><audio controls src="samples/speaker_specific/sentence_8.wav"></audio></td>
+        <td><audio controls src="samples/lora_specific_speaker/sentence_8.wav"></audio></td>
+      </tr>
+      <tr>
+        <td>Μην ξεχάσεις να φέρεις την ομπρέλα σου, γιατί ο καιρός είναι απρόβλεπτος.</td>
+        <td><audio controls src="samples/parler_tts_greek_finetuning/sentence_10.wav"></audio></td>
+        <td><audio controls src="samples/deterministic_prompts/sentence_10.wav"></audio></td>
+        <td><audio controls src="samples/speaker_specific/sentence_10.wav"></audio></td>
+        <td><audio controls src="samples/lora_specific_speaker/sentence_10.wav"></audio></td>
+      </tr>
+    </tbody>
+  </table>
+  <h2>Description Evaluation</h2>
+  <div> This section compares the outputs of the text-to-speech models
+    when prompted with different style descriptions (e.g., fast, slow, noisy, clean)
+    to evaluate their impact on speech characteristics.</div>
+
+  <h3>LORA Speaker-Specific</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Text</th>
+        <th>noisy</th>
+        <th>clean</th>
+        <th>animated</th>
+        <th>slow</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Ο άνεμος φυσούσε δυνατά, μα η θάλασσα έμενε ήρεμη, σαν να κρατούσε την ανάσα της.</td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/5--LORA/det_prompts_speaker11/sentence_2.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/5--LORA/det_prompts_speaker12/sentence_2.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/5--LORA/det_prompts_speaker13/sentence_2.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/5--LORA/det_prompts_speaker14/sentence_2.wav"></audio></td>
+        </td>
+      </tr>
+      <tr>
+        <td>Αν και η θερμοκρασία ήταν χαμηλή, εκείνος περπατούσε χωρίς παλτό, χαμογελώντας στον ήλιο.</td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/5--LORA/det_prompts_speaker11/sentence_5.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/5--LORA/det_prompts_speaker12/sentence_5.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/5--LORA/det_prompts_speaker13/sentence_5.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/5--LORA/det_prompts_speaker14/sentence_5.wav"></audio></td>
+        </td>
+      </tr>
+      <tr>
+        <td>Η φωνή της αντηχούσε στην άδεια αίθουσα, δημιουργώντας μια αίσθηση μυστηρίου.</td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/5--LORA/det_prompts_speaker11/sentence_8.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/5--LORA/det_prompts_speaker12/sentence_8.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/5--LORA/det_prompts_speaker13/sentence_8.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/5--LORA/det_prompts_speaker14/sentence_8.wav"></audio></td>
+        </td>
+      </tr>
+      <tr>
+        <td>Τα φύλλα των δέντρων ψιθύριζαν απαλά, καθώς το αεράκι περνούσε ανάμεσά τους.</td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/5--LORA/det_prompts_speaker11/sentence_9.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/5--LORA/det_prompts_speaker12/sentence_9.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/5--LORA/det_prompts_speaker13/sentence_9.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/5--LORA/det_prompts_speaker14/sentence_9.wav"></audio></td>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Speaker-Specific Fine-tuning</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Text</th>
+        <th>noisy</th>
+        <th>clean</th>
+        <th>animated</th>
+        <th>slow</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Σύμφωνα με τον χάρτη, πρέπει να στρίψουμε δεξιά μετά τη δεύτερη γέφυρα και πριν από το παλιό εργοστάσιο.</td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/4--llm_finetuned_speaker1_correct/det_prompts1/sentence_3.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/4--llm_finetuned_speaker1_correct/det_prompts2/sentence_3.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/4--llm_finetuned_speaker1_correct/det_prompts3/sentence_3.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/4--llm_finetuned_speaker1_correct/det_prompts4/sentence_3.wav"></audio></td>
+        </td>
+      </tr>
+      <tr>
+        <td>Το μικρό κουτάβι κύλησε στην αυλή, κυνηγώντας μια πολύχρωμη μπάλα με αστείρευτη ενέργεια.</td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/4--llm_finetuned_speaker1_correct/det_prompts1/sentence_6.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/4--llm_finetuned_speaker1_correct/det_prompts2/sentence_6.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/4--llm_finetuned_speaker1_correct/det_prompts3/sentence_6.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/4--llm_finetuned_speaker1_correct/det_prompts4/sentence_6.wav"></audio></td>
+        </td>
+      </tr>
+      <tr>
+        <td>Το ποτάμι κυλούσε αργά, κουβαλώντας φύλλα και μικρά κλαδιά προς τη θάλασσα.</td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/4--llm_finetuned_speaker1_correct/det_prompts1/sentence_7.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/4--llm_finetuned_speaker1_correct/det_prompts2/sentence_7.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/4--llm_finetuned_speaker1_correct/det_prompts3/sentence_7.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/4--llm_finetuned_speaker1_correct/det_prompts4/sentence_7.wav"></audio></td>
+        </td>
+      </tr>
+      <tr>
+        <td>Ο ήχος των κυμάτων συνόδευε το απαλό φως του φεγγαριού πάνω στην ακτή.</td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/4--llm_finetuned_speaker1_correct/det_prompts1/sentence_10.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/4--llm_finetuned_speaker1_correct/det_prompts2/sentence_10.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/4--llm_finetuned_speaker1_correct/det_prompts3/sentence_10.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/4--llm_finetuned_speaker1_correct/det_prompts4/sentence_10.wav"></audio></td>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Deterministic Prompt Fine-tuning</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Text</th>
+        <th>noisy</th>
+        <th>clean</th>
+        <th>animated</th>
+        <th>slow</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Ο άνεμος φυσούσε δυνατά, μα η θάλασσα έμενε ήρεμη, σαν να κρατούσε την ανάσα της.</td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/2--deterministic_50_epochs/det_prompts1/sentence_2.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/2--deterministic_50_epochs/det_prompts2/sentence_2.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/2--deterministic_50_epochs/det_prompts3/sentence_2.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/2--deterministic_50_epochs/det_prompts4/sentence_2.wav"></audio></td>
+        </td>
+      </tr>
+      <tr>
+        <td>Το μικρό κουτάβι κύλησε στην αυλή, κυνηγώντας μια πολύχρωμη μπάλα με αστείρευτη ενέργεια.</td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/2--deterministic_50_epochs/det_prompts1/sentence_6.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/2--deterministic_50_epochs/det_prompts2/sentence_6.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/2--deterministic_50_epochs/det_prompts3/sentence_6.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/2--deterministic_50_epochs/det_prompts4/sentence_6.wav"></audio></td>
+        </td>
+      </tr>
+      <tr>
+        <td>Η φωνή της αντηχούσε στην άδεια αίθουσα, δημιουργώντας μια αίσθηση μυστηρίου.</td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/2--deterministic_50_epochs/det_prompts1/sentence_8.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/2--deterministic_50_epochs/det_prompts2/sentence_8.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/2--deterministic_50_epochs/det_prompts3/sentence_8.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/2--deterministic_50_epochs/det_prompts4/sentence_8.wav"></audio></td>
+        </td>
+      </tr>
+      <tr>
+        <td>Τα φύλλα των δέντρων ψιθύριζαν απαλά, καθώς το αεράκι περνούσε ανάμεσά τους.</td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/2--deterministic_50_epochs/det_prompts1/sentence_9.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/2--deterministic_50_epochs/det_prompts2/sentence_9.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/2--deterministic_50_epochs/det_prompts3/sentence_9.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/2--deterministic_50_epochs/det_prompts4/sentence_9.wav"></audio></td>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Initial Fine-tuning</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Text</th>
+        <th>noisy</th>
+        <th>clean</th>
+        <th>animated</th>
+        <th>slow</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Πόσο ξύδι θα ξύσει ο ξυλουργός;</td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/1--52_epochs_speakers/det_prompts1/sentence_1.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/1--52_epochs_speakers/det_prompts2/sentence_1.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/1--52_epochs_speakers/det_prompts3/sentence_1.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/1--52_epochs_speakers/det_prompts4/sentence_1.wav"></audio></td>
+        </td>
+      </tr>
+      <tr>
+        <td>Η Μαρία είπε: «Δεν είναι δυνατόν! Εσύ έκανες όλη αυτή τη δουλειά σε μία μέρα;»</td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/1--52_epochs_speakers/det_prompts1/sentence_4.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/1--52_epochs_speakers/det_prompts2/sentence_4.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/1--52_epochs_speakers/det_prompts3/sentence_4.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/1--52_epochs_speakers/det_prompts4/sentence_4.wav"></audio></td>
+        </td>
+      </tr>
+      <tr>
+        <td>Το ποτάμι κυλούσε αργά, κουβαλώντας φύλλα και μικρά κλαδιά προς τη θάλασσα.</td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/1--52_epochs_speakers/det_prompts1/sentence_7.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/1--52_epochs_speakers/det_prompts2/sentence_7.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/1--52_epochs_speakers/det_prompts3/sentence_7.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/1--52_epochs_speakers/det_prompts4/sentence_7.wav"></audio></td>
+        </td>
+      </tr>
+      <tr>
+        <td>Τα φύλλα των δέντρων ψιθύριζαν απαλά, καθώς το αεράκι περνούσε ανάμεσά τους.</td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/1--52_epochs_speakers/det_prompts1/sentence_9.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/1--52_epochs_speakers/det_prompts2/sentence_9.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/1--52_epochs_speakers/det_prompts3/sentence_9.wav"></audio></td>
+        <td><audio controls src="samples/appendixDescriptionEvaluation/1--52_epochs_speakers/det_prompts4/sentence_9.wav"></audio></td>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div></div>
+  <div></div>
+
+  <button class="toggle-button" onclick="toggleSection()">Toggle for extra examples</button>
+  <div class="extra-examples-section" id="extraSection" style="display: none;">
+    <div class="extra-examples-section">
+      <h2>Best Performing Model Extra Examples</h2>
+      <div class="audio-grid">
+        <!-- Loop for 30 audio files -->
+        <script>
+          for (let i = 1; i <= 30; i++) {
+            document.write(`
+                <div class="audio-item">
+                  <p>Sentence ${i}</p>
+                  <audio controls src="samples/deterministic_lora_eval_set/sentence_${i}.wav"></audio>
+                </div>
+              `);
+          }
+        </script>
+      </div>
+    </div>
+  </div>
+  <script>
+    function toggleSection() {
+      const section = document.getElementById('extraSection');
+      section.style.display = section.style.display === 'none' ? 'block' : 'none';
+    }
+  </script>
+  <footer> © 2025 Syllas Giorgos – TTS Demo Page </footer>
+</body>
+
+</html>
