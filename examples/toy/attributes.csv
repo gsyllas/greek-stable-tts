@@ -1,0 +1,6 @@
+filename,text,duration,gender,speaking_rate,pitch_mean,snr,c50
+segment_000000.wav,Example one,2.0,male,1,100,10,1
+segment_000001.wav,Example two,2.0,male,2,120,20,2
+segment_000002.wav,Example three,2.0,male,3,140,30,3
+segment_000003.wav,Example four,2.0,male,4,160,40,4
+segment_000004.wav,Example five,2.0,male,5,180,50,5

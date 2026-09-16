@@ -1,126 +1,113 @@
-# Data Preparation Templates
+# Data preparation: inputs, outputs, and missing steps
 
-These scripts document the private data-preparation workflow used for the Greek
-Stable TTS experiments. They are released as reusable templates, not as a data
-release. The private source recordings and any derived training datasets are not
-included in this repository.
+These are reusable templates. Private recordings, derived training datasets, source identities, and experiment-specific metadata are not included. Start with the [root README's standard-library walkthrough](../../README.md#five-minute-template-walkthrough) to check the interfaces without a GPU or audio files.
 
-The public release is limited to:
+Run commands from the repository root. Replace example paths with local recordings you are authorized to use. Generated files go under `work/`; do not publish private content from that directory.
 
-- model resources through the linked Hugging Face Space,
-- audio examples on the project page,
-- generic scripts that show the processing recipe without private source names,
-- evaluation helper scripts.
+## Dependencies by step
 
-## Privacy Rules
+| Step | Requirements |
+|---|---|
+| Manifest preparation, text corrections, prompt descriptions | Python 3.10+ standard library |
+| Transcription wrapper | An installed, working `whisperx` executable and its model/audio dependencies; defaults to CUDA |
+| Audio slicing | Python package `soundfile` and supported input audio |
+| Dataset export | Python package `datasets`, with audio support appropriate to the installed version |
 
-The scripts intentionally use placeholders such as `<private-source-audio.wav>`
-and `<org-or-user>/<private-repo>`. Do not replace these with private source
-names in a public commit. If you push a processed audio dataset to Hugging Face,
-keep it private unless every source recording can legally be redistributed.
+The repository has no pinned environment. The transcription wrapper delegates to your installed WhisperX version; verify it works separately with `whisperx --help`. The standard-library toy example is independently runnable. Optional diarization has separate model/authentication requirements; it is not needed for the basic walkthrough.
 
-Authentication is never hard-coded. Use one of:
+## 1. Transcribe and align a recording
 
 ```bash
-huggingface-cli login
-export HF_TOKEN=...
+python3 scripts/data/run_whisperx_transcription.py \
+  /path/to/source.wav --output-dir work/whisperx \
+  --language el --model large-v2 --device cuda
 ```
 
+The wrapper invokes WhisperX and requests JSON output. Identify the generated JSON filename in `work/whisperx/` before the next command. `large-v2` is this wrapper's default, not a declaration of the paper's evaluation ASR setting. CPU compatibility and compute settings depend on the installed WhisperX environment.
 
-## Metadata Placeholders
-
-The released repository does not include private training metadata, segment
-boundary lists, filtering manifests, source identifiers, or dataset cards for
-the private corpora. Where a metadata file is useful for documenting expected
-format, use placeholders only:
-
-```csv
-filename,text,description,source_id
-<sample_audio_filename.wav>,<sample text placeholder>,<prompt placeholder>,<private_source_placeholder>
-```
-
-For camera-ready reproducibility, this documents the schema without exposing
-private source titles, dataset names, or unreleased segment lists.
-
-## Suggested Workflow
-
-1. Transcribe and align private source audio:
+## 2. Build a duration-filtered manifest
 
 ```bash
-python scripts/data/run_whisperx_transcription.py \
-  <private-source-audio.wav> \
-  --output-dir work/whisperx \
-  --language el \
-  --model large-v2
+python3 scripts/data/prepare_segment_manifest.py \
+  work/whisperx/source.json work/segments.json \
+  --min-duration 1.5 --max-duration 10.0
 ```
 
-2. Convert WhisperX JSON to a clean segment manifest:
+Input JSON must have `segments`, each with `start`, `end`, and `text`. Output is `{"segments": [...]}` containing generated `id`, adjusted times, and normalized text. By default, the helper moves boundaries to adjacent-segment midpoints, then applies duration and empty-text filters. Use `--no-midpoints` to retain supplied boundaries.
+
+This helper does **not** implement the paper's full confidence/SNR filtering pipeline. Check boundaries, transcription quality, and recording quality before treating the output as training data.
+
+## 3. Slice utterances
 
 ```bash
-python scripts/data/prepare_segment_manifest.py \
-  work/whisperx/<whisperx-output.json> \
-  work/segments.json \
-  --min-duration 1.5 \
-  --max-duration 10.0
+python3 scripts/data/slice_audio_segments.py \
+  /path/to/source.wav work/segments.json work/sliced
 ```
 
-3. Slice the source audio into utterance-level WAV files:
+Outputs: `work/sliced/wavs/segment_000000.wav`, further numbered WAV files, `metadata.csv`, and `manifest.jsonl`. CSV columns are `filename,text,start,end,duration`. Inspect the manifest first: the slicer clamps sample indices to available audio but does not provide a complete boundary-quality audit. Use a unique `--prefix` when combining multiple sources to avoid filename collisions.
+
+## 4. Verify transcripts and apply corrections
+
+Create `work/corrections.txt` with exactly one corrected text line per metadata row, in the same order. Then run:
 
 ```bash
-python scripts/data/slice_audio_segments.py \
-  <private-source-audio.wav> \
-  work/segments.json \
-  work/sliced
-```
-
-4. Apply manual transcription corrections if needed:
-
-```bash
-python scripts/data/apply_text_corrections.py \
-  work/sliced/metadata.csv \
-  work/corrections.tsv \
+python3 scripts/data/apply_text_corrections.py \
+  work/sliced/metadata.csv work/corrections.txt \
   work/sliced/metadata.corrected.csv
 ```
 
-5. Add deterministic prompt descriptions from acoustic attributes:
+The output keeps `text_original` and replaces `text`. The script also accepts a CSV/TSV with `filename,text`, but the current implementation can produce inconsistent CSV columns when only a subset of rows is corrected. Prefer the complete line-by-line form above for this checkout. The script does not perform human verification itself.
+
+## 5. Extract acoustic attributes and create deterministic descriptions
+
+Acoustic attributes are extracted using Hugging Face [dataspeech](https://github.com/huggingface/dataspeech):
+- `pitch_mean`: Mean F0 pitch via [torch-penn](https://github.com/interactiveaudiolab/penn)
+- `speaking_rate`: Phoneme speech rate
+- `snr`: Signal-to-Noise Ratio via WADA-SNR
+- `c50`: Reverberation clarity index via pyroomacoustics
+
+Run feature extraction directly on your sliced audio:
 
 ```bash
-python scripts/data/make_deterministic_prompts.py \
-  work/attributes.csv \
-  work/metadata.with_prompts.csv
-```
-
-6. Build a local Hugging Face `datasets` object. Push only to a private repo when
-redistribution rights are restricted:
-
-```bash
-python scripts/data/build_hf_dataset.py \
+python3 scripts/data/extract_acoustic_features.py \
   work/sliced/metadata.corrected.csv \
   work/sliced/wavs \
+  work/attributes.csv \
+  --gender male
+```
+
+| Column | Use |
+|---|---|
+| `filename` | Must match the utterance WAV filename |
+| `text` | The verified transcript; needed later for dataset export |
+| `duration` | Utterance duration in seconds |
+| `gender` | Speaker gender ('male' or 'female') |
+| `speaking_rate` | Numeric speaking rate, rendered as `speed` |
+| `pitch_mean` | Numeric mean pitch in Hz, rendered as `pitch` |
+| `snr` | Numeric SNR in dB, rendered as `clarity` |
+| `c50` | Numeric C50 reverberation in dB, rendered as `closeness` |
+
+Then, generate the deterministic descriptions by quantizing the attributes into 5 quantile bins:
+
+```bash
+python3 scripts/data/make_deterministic_prompts.py \
+  work/attributes.csv work/metadata.with_prompts.csv
+```
+
+Output preserves existing columns and adds `description`. The template computes 20th/40th/60th/80th percentile thresholds across the dataset. Its label ordering is gender, speed, pitch, clarity, closeness, with five discrete levels (`very low` through `very high`).
+
+## 6. Build the local dataset from the prompted metadata
+
+```bash
+python3 scripts/data/build_hf_dataset.py \
+  work/metadata.with_prompts.csv work/sliced/wavs \
   --output-dir work/hf_dataset
 ```
 
-Optional private push:
+Use the file **with prompts** here, so the dataset retains descriptions. Required CSV fields are `filename,text`; optional `duration,description` are retained. Each filename must exist in the audio directory. Output columns are `audio,text,filename,duration,description`. `save_to_disk` produces a local dataset; it does not train a model or create a train/validation split.
 
-```bash
-python scripts/data/build_hf_dataset.py \
-  work/sliced/metadata.corrected.csv \
-  work/sliced/wavs \
-  --push \
-  --hub-repo-id <org-or-user>/<private-repo>
-```
+No upload occurs without `--push`. The script additionally requires `--hub-repo-id` for uploads and defaults to a private destination unless `--public` is supplied. Authenticate separately only if you choose an upload. Do not hard-code credentials or publish restricted recordings.
 
-## Files
+## Checks before training elsewhere
 
-- `run_whisperx_transcription.py`: runs WhisperX without hard-coded source URLs
-  or tokens.
-- `prepare_segment_manifest.py`: converts WhisperX JSON to source-agnostic
-  segment boundaries and filters by duration.
-- `slice_audio_segments.py`: slices utterance WAVs and writes `metadata.csv` and
-  `manifest.jsonl`.
-- `apply_text_corrections.py`: applies manual text corrections by filename or by
-  row order.
-- `make_deterministic_prompts.py`: creates deterministic prompt descriptions
-  from generic acoustic attributes.
-- `build_hf_dataset.py`: creates a local Hugging Face audio dataset and can push
-  privately when explicitly requested.
+Inspect a few WAV/transcript/description triples. Confirm file uniqueness, usable boundaries, verified text, consistent attribute definitions, and nonempty descriptions. Define held-out membership before fitting reusable quantiles. Preserve the configuration and split records locally. Training and model inference are not implemented by these preparation templates.

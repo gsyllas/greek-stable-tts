@@ -1,0 +1,22 @@
+# Core dependencies for data preparation and processing
+pandas>=2.0.0
+soundfile>=0.12.1
+datasets>=2.16.0
+tqdm>=4.65.0
+
+# PyTorch & Hugging Face Transformers
+torch>=2.0.0
+torchaudio>=2.0.0
+transformers>=4.40.0
+
+# Evaluation helpers (scripts/evaluation/)
+jiwer>=3.0.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+librosa>=0.10.0
+pymcd>=0.1.1
+speechbrain>=0.5.15
+
+# Model inference & adaptation (optional / upcoming checkpoint release)
+# parler-tts: pip install git+https://github.com/huggingface/parler-tts.git
+# peft>=0.7.0
